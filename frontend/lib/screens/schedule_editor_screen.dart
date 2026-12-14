@@ -155,7 +155,6 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
                       ),
                       const SizedBox(height: 16),
                       Card(
-                        clipBehavior: Clip.antiAlias,
                         child: ListTile(
                           leading: const Icon(Icons.access_time),
                           title: Text(s.time),
@@ -183,7 +182,6 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
                       Text(s.period, style: theme.textTheme.titleMedium),
                       const SizedBox(height: 8),
                       Card(
-                        clipBehavior: Clip.antiAlias,
                         child: Column(
                           children: [
                             _DateTile(

@@ -280,7 +280,6 @@ class _DeviceScreenState extends State<DeviceScreen> {
           Text(s.noDevicePresets, style: theme.textTheme.bodyMedium)
         else
           Card(
-            clipBehavior: Clip.antiAlias,
             child: Column(
               children: [
                 for (final preset in _presets)

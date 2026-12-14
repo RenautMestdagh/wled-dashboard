@@ -31,4 +31,22 @@ void main() {
     expect(find.byType(NavigationBar), findsNothing);
     expect(tester.getSize(find.byType(Card)).width, lessThanOrEqualTo(720));
   });
+
+  testWidgets('every card clips its ripple to its rounded corners', (tester) async {
+    // Arrange
+    final backend = FakeBackend();
+    final desk = backend.addDevice('Desk');
+    backend.addSchedule('Evening', backend.addPreset('Evening', {desk: 1}));
+    await pumpApp(tester, backend, size: const Size(400, 800));
+
+    for (final tab in ['Presets', 'Devices', 'Schedules']) {
+      // Act
+      await openTab(tester, tab);
+
+      // Assert
+      final card = find.descendant(of: find.byType(IndexedStack), matching: find.byType(Card)).hitTestable();
+      final material = tester.widget<Material>(find.descendant(of: card, matching: find.byType(Material)).first);
+      expect(material.clipBehavior, Clip.antiAlias, reason: tab);
+    }
+  });
 }
