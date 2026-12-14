@@ -57,7 +57,7 @@ class FakeBackend {
     devicePresets[id] = {
       '0': <String, Object?>{},
       '1': {'n': 'Warm'},
-      '2': {'n': 'Rainbow'},
+      '2': {'n': 'Rainbow', 'bri': 40},
     };
     return id;
   }
@@ -144,6 +144,10 @@ class FakeBackend {
         return _json(states[id]);
       case ('POST', 'instances', final rest) when rest.endsWith('/state'):
         if (input['on'] case final bool on) states[id]!['on'] = on;
+        if (input['ps'] case final int ps) {
+          states[id]!['ps'] = ps;
+          if ((devicePresets[id]!['$ps']! as Json)['bri'] case final int bri) states[id]!['bri'] = bri;
+        }
         return _json({'success': true});
       case ('GET', 'instances', final rest) when rest.endsWith('/presets'):
         return _json(devicePresets[id]);

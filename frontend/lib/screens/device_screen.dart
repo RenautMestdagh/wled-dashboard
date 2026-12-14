@@ -100,6 +100,19 @@ class _DeviceScreenState extends State<DeviceScreen> {
       _on = true;
     });
     await _send({'ps': number});
+    // WLED applies a preset in its main loop after answering, so the state may still be the old one at first
+    for (var attempt = 0; attempt < 5 && mounted; attempt++) {
+      try {
+        final state = DeviceState.fromJson(await _store.api.deviceState(_instance.id));
+        if (state.preset == number) {
+          if (mounted) setState(() => _show(state));
+          return;
+        }
+      } on ApiException {
+        return;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    }
   }
 
   int get _rgbLevel => _color.take(3).reduce(math.max);

@@ -98,6 +98,24 @@ void main() {
     expect(backend.sentTo('POST', '/api/instances/$desk/state').single.body, {'ps': 2});
   });
 
+  testWidgets('choosing a WLED preset shows the brightness it sets', (tester) async {
+    // Arrange
+    final backend = FakeBackend();
+    backend.addDevice('Desk');
+    await pumpApp(tester, backend);
+    await openTab(tester, 'Devices');
+    await tester.tap(find.text('Desk'));
+    await tester.pumpAndSettle();
+
+    // Act
+    await tester.scrollUntilVisible(find.text('Rainbow'), 100);
+    await tester.tap(find.text('Rainbow'));
+    await tester.pumpAndSettle();
+
+    // Assert
+    expect(tester.widget<Slider>(find.byType(Slider).first).value, 40);
+  });
+
   testWidgets('the device screen only shows the controls the device supports', (tester) async {
     // Arrange
     final backend = FakeBackend();
