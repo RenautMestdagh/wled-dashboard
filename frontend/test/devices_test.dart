@@ -65,6 +65,21 @@ void main() {
     expect(find.text('192.168.1.20'), findsOneWidget);
   });
 
+  testWidgets('the power button is also on the other tabs', (tester) async {
+    // Arrange
+    final backend = FakeBackend();
+    final desk = backend.addDevice('Desk', on: true);
+    await pumpApp(tester, backend);
+    await openTab(tester, 'Schedules');
+
+    // Act
+    await tester.tap(find.byTooltip('All off'));
+    await tester.pumpAndSettle();
+
+    // Assert
+    expect(backend.sentTo('POST', '/api/instances/$desk/state').single.body, {'on': false});
+  });
+
   testWidgets('choosing a WLED preset on the device screen starts it on the device', (tester) async {
     // Arrange
     final backend = FakeBackend();

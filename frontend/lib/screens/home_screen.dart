@@ -112,13 +112,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-          if (store.instances.isNotEmpty)
-            IconButton(
-              tooltip: store.anyOn ? s.allOff : s.allOn,
-              isSelected: store.anyOn,
-              icon: const Icon(Icons.power_settings_new),
-              onPressed: _toggleAll,
-            ),
         ],
         fab: FloatingActionButton(
           tooltip: s.addDevice,
@@ -143,7 +136,21 @@ class _HomeScreenState extends State<HomeScreen> {
     final wide = MediaQuery.sizeOf(context).width >= 600;
 
     return Scaffold(
-      appBar: AppBar(title: Text(tab.label), actions: connected ? tab.actions : null),
+      appBar: AppBar(
+        title: Text(tab.label),
+        actions: connected
+            ? [
+                ...tab.actions,
+                if (store.instances.isNotEmpty)
+                  IconButton(
+                    tooltip: store.anyOn ? s.allOff : s.allOn,
+                    isSelected: store.anyOn,
+                    icon: const Icon(Icons.power_settings_new),
+                    onPressed: _toggleAll,
+                  ),
+              ]
+            : null,
+      ),
       body: SafeArea(
         child: Row(
           children: [
