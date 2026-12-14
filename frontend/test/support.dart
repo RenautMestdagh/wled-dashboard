@@ -27,6 +27,7 @@ class FakeBackend {
   final schedules = <Json>[];
   final states = <int, Json>{};
   final capabilities = <int, int>{};
+  final deviceNames = <int, String>{};
   final devicePresets = <int, Json>{};
 
   /// Devices that don't answer.
@@ -35,7 +36,7 @@ class FakeBackend {
   bool down = false;
   int _nextId = 1;
 
-  int addDevice(String name, {String? ip, bool on = false, int capabilities = 1}) {
+  int addDevice(String name, {String? ip, bool on = false, int capabilities = 1, String deviceName = 'WLED'}) {
     final id = _nextId++;
     instances.add({'id': id, 'ip': ip ?? '192.168.1.${10 + id}', 'name': name, 'display_order': instances.length});
     states[id] = {
@@ -52,6 +53,7 @@ class FakeBackend {
       ],
     };
     this.capabilities[id] = capabilities;
+    deviceNames[id] = deviceName;
     devicePresets[id] = {
       '0': <String, Object?>{},
       '1': {'n': 'Warm'},
@@ -135,7 +137,7 @@ class FakeBackend {
       case ('GET', 'instances', final rest) when rest.endsWith('/info'):
         return _json({
           'ver': '0.15.3',
-          'name': 'WLED',
+          'name': deviceNames[id],
           'leds': {'lc': capabilities[id]},
         });
       case ('GET', 'instances', final rest) when rest.endsWith('/state'):

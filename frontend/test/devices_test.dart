@@ -51,6 +51,20 @@ void main() {
     expect(backend.sentTo('POST', '/api/instances/$window/state').single.body, {'on': false});
   });
 
+  testWidgets('a device without a name shows the name it reports itself', (tester) async {
+    // Arrange
+    final backend = FakeBackend();
+    backend.addDevice('', ip: '192.168.1.20', deviceName: 'Living room');
+
+    // Act
+    await pumpApp(tester, backend);
+    await openTab(tester, 'Devices');
+
+    // Assert
+    expect(find.text('Living room'), findsOneWidget);
+    expect(find.text('192.168.1.20'), findsOneWidget);
+  });
+
   testWidgets('choosing a WLED preset on the device screen starts it on the device', (tester) async {
     // Arrange
     final backend = FakeBackend();

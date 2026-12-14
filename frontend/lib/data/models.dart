@@ -1,7 +1,7 @@
 typedef Json = Map<String, Object?>;
 
 class Instance {
-  const Instance({required this.id, required this.ip, required this.name});
+  const Instance({required this.id, required this.ip, required this.name, this.deviceName = ''});
 
   factory Instance.fromJson(Json json) =>
       Instance(id: json['id']! as int, ip: json['ip']! as String, name: json['name'] as String? ?? '');
@@ -10,7 +10,13 @@ class Instance {
   final String ip;
   final String name;
 
-  String get label => name.isEmpty ? ip : name;
+  /// The name the WLED device reports itself, shown when no name was given here.
+  final String deviceName;
+
+  String get label => name.isNotEmpty ? name : (deviceName.isNotEmpty ? deviceName : ip);
+
+  Instance withDeviceName(String? deviceName) =>
+      Instance(id: id, ip: ip, name: name, deviceName: deviceName ?? this.deviceName);
 }
 
 class Preset {

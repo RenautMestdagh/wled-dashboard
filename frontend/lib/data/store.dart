@@ -22,7 +22,12 @@ class Store extends ChangeNotifier {
   ApiClient get api => _api!;
   bool get isConnected => _api != null;
 
-  List<Instance> instances = const [];
+  List<Instance> _instances = const [];
+  List<Instance> get instances => _instances;
+  set instances(List<Instance> value) =>
+      _instances = [for (final instance in value) instance.withDeviceName(_deviceNames[instance.id])];
+
+  final Map<int, String> _deviceNames = {};
   List<Preset> presets = const [];
   List<Schedule> schedules = const [];
   bool loading = false;
@@ -69,6 +74,17 @@ class Store extends ChangeNotifier {
       states[id] = null;
     }
     notifyListeners();
+    if (states[id] != null &&
+        !_deviceNames.containsKey(id) &&
+        instances.any((instance) => instance.id == id && instance.name.isEmpty)) {
+      try {
+        _deviceNames[id] = (await api.deviceInfo(id)).name;
+        instances = _instances;
+        notifyListeners();
+      } on ApiException {
+        // The IP stays the label until the device answers again.
+      }
+    }
   }
 
   Future<void> setPower(int id, bool on) async {
